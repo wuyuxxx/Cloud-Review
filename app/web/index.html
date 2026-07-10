@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2'><path d='M12 2L2 7l10 5 10-5-10-5z'/><path d='M2 17l10 5 10-5'/><path d='M2 12l10 5 10-5'/></svg>">
+<title>小云评阅</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Noto Sans SC",system-ui,sans-serif;background:#faf9f5;color:#1c1c1e;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+:root{
+  --bg:#faf9f5; --bg-card:#ffffff; --bg-card2:#f5f4f0; --bg-soft:#f0f2f5;
+  --text:#1c1c1e; --text-dim:#6b7280; --text-muted:#9ca3af;
+  --border:#e5e3d8; --border-light:#f0efe8;
+  --accent:#3b82f6; --accent-dim:rgba(59,130,246,.06); --accent-border:rgba(59,130,246,.12);
+  --accent2:#f59e0b; --accent2-dim:rgba(245,158,11,.08);
+  --green:#10b981; --green-dim:rgba(16,185,129,.06);
+  --red:#ef4444; --radius:8px; --radius-sm:5px;
+}
+
+.app{display:flex;height:100vh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.app::-webkit-scrollbar{display:none}
+.panel{flex:0 0 100vw;height:100vh;scroll-snap-align:start;position:relative;display:flex;flex-direction:column}
+
+/* ═══ HERO ═══ */
+.hero{align-items:center;justify-content:center;text-align:center;background:linear-gradient(160deg,#faf9f5 0%,#f0f2f5 40%,#e8edf5 70%,#f0f2f5 100%);overflow:hidden}
+.hero-deco{position:absolute;inset:0;pointer-events:none;z-index:0}
+.hero-deco .c1{position:absolute;top:-80px;right:-60px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.06),transparent 70%)}
+.hero-deco .c2{position:absolute;bottom:-100px;left:-80px;width:350px;height:350px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.05),transparent 70%)}
+.hero-deco .c3{position:absolute;top:40%;left:60%;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.04),transparent 70%)}
+
+/* Floating shapes */
+.hero-shapes{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.hero-shapes .s{position:absolute;border-radius:50%;opacity:.12}
+.hero-shapes .s1{width:32px;height:32px;background:#3b82f6;top:15%;left:12%;animation:flt1 8s ease-in-out infinite}
+.hero-shapes .s2{width:20px;height:20px;background:#f59e0b;top:28%;right:18%;animation:flt2 10s ease-in-out infinite}
+.hero-shapes .s3{width:14px;height:14px;background:#10b981;bottom:30%;left:20%;animation:flt1 7s ease-in-out infinite}
+.hero-shapes .s4{width:24px;height:24px;background:#8b5cf6;bottom:35%;right:22%;animation:flt2 9s ease-in-out infinite}
+.hero-shapes .s5{width:10px;height:10px;background:#3b82f6;top:55%;left:45%;animation:flt1 6s ease-in-out infinite}
+@keyframes flt1{0%,100%{transform:translateY(0) rotate(0deg)}33%{transform:translateY(-12px) rotate(8deg)}66%{transform:translateY(6px) rotate(-4deg)}}
+@keyframes flt2{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-15px) rotate(-6deg)}}
+
+.hero-inner{position:relative;z-index:2;max-width:520px;padding:0 24px}
+.hero-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px 4px 8px;border-radius:100px;border:1px solid var(--border);background:var(--bg-card);margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.02)}
+.hero-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.hero-badge span{font-size:11px;color:var(--text-dim);letter-spacing:.2px}
+.hero-title{font-size:clamp(34px,6vw,58px);font-weight:650;letter-spacing:-.035em;line-height:1.05;color:var(--text);margin-bottom:14px}
+.hero-title em{font-style:normal;background:linear-gradient(135deg,#1c1c1e 20%,#3b82f6 50%,#8b5cf6 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:15px;color:var(--text-dim);line-height:1.7;max-width:400px;margin:0 auto 28px}
+.hero-enter{display:inline-flex;align-items:center;gap:6px;padding:9px 22px 9px 28px;border-radius:100px;border:none;background:var(--text);color:#faf9f5;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;font-family:inherit;box-shadow:0 4px 12px rgba(28,28,30,.08)}
+.hero-enter:hover{background:#3b82f6;transform:translateY(-2px);box-shadow:0 8px 20px rgba(59,130,246,.15)}
+.hero-enter svg{width:14px;height:14px;transition:transform .2s}
+.hero-enter:hover svg{transform:translateX(4px)}
+.hero-scroll{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text-muted);font-size:10px;letter-spacing:3px;opacity:.5;transition:opacity .3s}
+.hero-scroll:hover{opacity:.8}
+.hero-scroll-line{width:1px;height:24px;background:var(--text-muted);animation:scrl 2s ease-in-out infinite}
+@keyframes scrl{0%,100%{opacity:.2;transform:scaleY(1)}50%{opacity:.6;transform:scaleY(1.8)}}
+
+/* ═══ Panel Header ═══ */
+.ph{flex-shrink:0;padding:12px 24px;display:flex;align-items:center;gap:8px;position:relative;z-index:10;border-bottom:1px solid var(--border-light);background:var(--bg)}
+.ph-num{font-size:9px;font-weight:600;color:var(--text-muted);letter-spacing:.5px;background:var(--bg-soft);padding:2px 7px;border-radius:4px}
+.ph h2{font-size:14px;font-weight:500;color:var(--text)}
+
+.pb{flex:1;overflow-y:auto;padding:20px 24px 80px;position:relative;z-index:1}
+.pb::-webkit-scrollbar{width:4px}
+.pb::-webkit-scrollbar-track{background:transparent}
+.pb::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ═══ Steps ═══ */
+.sp{display:flex;align-items:center;margin-bottom:20px}
+.sd{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;background:var(--bg-card2);color:var(--text-muted);transition:all .3s;flex-shrink:0;border:1px solid var(--border)}
+.sd.cur{background:var(--accent-dim);color:var(--accent);border-color:var(--accent-border)}
+.sd.fin{background:var(--green-dim);color:var(--green);border-color:rgba(16,185,129,.15)}
+.sl{flex:1;height:1px;background:var(--border);margin:0 4px;transition:background .3s;border-radius:1px}
+.sl.fin{background:rgba(16,185,129,.2)}
+
+/* ═══ Cards ═══ */
+.sc{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.02)}
+.sc:hover{border-color:#ddd}
+.sc h3{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.sc .ht{color:var(--text-muted);font-size:11px;margin-bottom:10px}
+
+/* Upload zone */
+.fz{border:1.5px dashed var(--border);border-radius:6px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg-card2)}
+.fz:hover{border-color:var(--accent);background:var(--accent-dim)}
+.fz.ok{border-color:rgba(16,185,129,.18);background:var(--green-dim)}
+.fz .ic{font-size:20px;margin-bottom:4px;display:block}
+.fz p{color:var(--text-dim);font-size:12px}
+.fz strong{color:var(--text)}
+
+/* ═══ Buttons ═══ */
+.btn{display:inline-flex;align-items:center;gap:4px;padding:6px 16px;border-radius:6px;border:none;font-size:12px;cursor:pointer;transition:all .15s;font-weight:500;font-family:inherit}
+.btn-pri{background:var(--accent);color:#fff;border:1px solid transparent}
+.btn-pri:hover{background:#2563eb}
+.btn-pri:disabled{opacity:.25;cursor:not-allowed}
+.btn-suc{background:var(--green);color:#fff;border:1px solid transparent}
+.btn-suc:hover{background:#059669}
+.btn-sec{background:var(--bg-card);color:var(--text-dim);border:1px solid var(--border)}
+.btn-sec:hover{background:var(--bg-card2);color:var(--text)}
+.btn-sm{padding:4px 9px;font-size:11px}
+
+.tg{display:flex;gap:6px;flex-wrap:wrap}
+.to{display:flex;align-items:center;gap:3px;padding:5px 10px;border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:all .15s;background:var(--bg-card);font-size:12px;color:var(--text-dim)}
+.to:hover{border-color:var(--accent);background:var(--accent-dim);color:var(--text)}
+.to.cur{border-color:var(--accent);background:var(--accent-dim);color:var(--accent)}
+.to .ti{font-size:13px}
+
+/* ═══ Dimensions ═══ */
+.di{display:flex;gap:6px;align-items:flex-start;padding:8px;background:var(--bg-card2);border-radius:6px;margin-bottom:4px;border:1px solid var(--border-light)}
+.di input,.di textarea{background:var(--bg-card);border:1px solid var(--border);border-radius:4px;padding:4px 7px;font-size:12px;color:var(--text);font-family:inherit}
+.di input:focus,.di textarea:focus{outline:none;border-color:var(--accent)}
+.di .dn{width:96px}.di .dw{width:38px}.di .dc{flex:1;min-height:24px;resize:vertical;font-size:12px}
+
+.pg{height:3px;background:var(--bg-card2);border-radius:3px;overflow:hidden;margin:10px 0}
+.pg .fl{height:100%;background:linear-gradient(90deg,var(--accent),#8b5cf6);width:0%;transition:width .4s ease}
+
+table.r{width:100%;border-collapse:collapse;border-radius:6px;overflow:hidden;border:1px solid var(--border);font-size:12px}
+table.r th{background:var(--bg-soft);padding:6px 10px;text-align:left;font-size:11px;color:var(--text-dim);font-weight:500}
+table.r td{padding:6px 10px;border-top:1px solid var(--border-light);color:var(--text-dim)}
+
+/* ═══ Review three-col ═══ */
+.rv{display:flex;flex:1;overflow:hidden}
+.bt{width:220px;min-width:220px;background:var(--bg);border-right:1px solid var(--border-light);display:flex;flex-direction:column;overflow:hidden}
+.bt-h{padding:8px 12px;border-bottom:1px solid var(--border-light);font-size:12px;font-weight:500;display:flex;justify-content:space-between;align-items:center;color:var(--text-dim)}
+.bt-h .bp{font-size:10px;font-weight:400;color:var(--text-muted)}
+.bt-s{padding:4px 8px;border-bottom:1px solid var(--border-light)}
+.bt-s input{width:100%;padding:4px 7px;border:1px solid var(--border);border-radius:4px;font-size:11px;outline:none;background:var(--bg-card);color:var(--text)}
+.bt-s input:focus{border-color:var(--accent)}
+.bt-l{flex:1;overflow-y:auto;padding:3px 0}
+.bt-l::-webkit-scrollbar{width:3px}
+.bt-l::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.bn{padding:6px 12px;cursor:pointer;border-left:2px solid transparent;transition:background .1s;display:flex;align-items:center;gap:4px;font-size:12px}
+.bn:hover{background:var(--bg-soft)}
+.bn.cur{border-left-color:var(--accent);background:var(--accent-dim)}
+.bn .d{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.bn .d.dh{background:var(--green)}
+.bn .d.dl{background:#fbbf24}
+.bn .d.lk{background:var(--accent)}
+.bn .d.pd{background:var(--text-muted);animation:pl 1.5s infinite}
+.bn .d.sc{background:#f59e0b;animation:pl 1s infinite}
+.bn .d.to{background:var(--red)}
+.bn .d.cx{background:#8b5cf6}
+.bn .ns{font-size:10px;margin-left:auto;color:var(--text-muted)}
+.bn .ni{color:var(--text-muted);font-size:9px}
+.bn .nn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:var(--text-dim)}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.3}}
+
+.pv{flex:3 1 0;display:flex;flex-direction:column;overflow:hidden}
+.pv-h{padding:6px 12px;border-bottom:1px solid var(--border-light);font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:5px;flex-shrink:0}
+.pv-h .rb{background:none;border:none;color:var(--accent);cursor:pointer;font-size:11px;padding:1px 4px;border-radius:4px}
+.pv-h .rb:hover{background:var(--accent-dim)}
+.pv-b{flex:1;overflow-y:auto;padding:14px;line-height:1.7;font-size:14px;color:var(--text-dim)}
+.pv-b .bt{white-space:pre-wrap;word-break:break-word;background:var(--bg-soft);padding:4px 8px;border-radius:4px;display:inline-block;width:100%}
+.pv-b .eh{background:rgba(251,191,36,.12);padding:0 3px;border-radius:2px}
+.pv-b .ct{color:var(--text-muted);font-size:12px;border-left:2px solid var(--border);padding-left:8px;margin-bottom:3px}
+.pv-b .we{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-muted);font-size:13px;padding:24px;text-align:center}
+.pv-b .we .wi{font-size:28px;margin-bottom:6px}
+
+.wp{flex:2 1 0;min-width:260px;display:flex;flex-direction:column;overflow:hidden;border-left:1px solid var(--border-light)}
+.wb{flex:1;overflow-y:auto;padding:12px}
+.wb::-webkit-scrollbar{width:3px}
+.wb::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.wb .we{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--text-muted);font-size:13px;padding:24px;text-align:center}
+.wb .we .wi{font-size:28px;margin-bottom:6px}
+
+.wm{background:var(--bg-card);border-radius:6px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--border-light)}
+.wm-r{display:flex;justify-content:space-between;align-items:center;padding:2px 0;font-size:12px}
+.wm-r .l{color:var(--text-muted)}
+.wm-r .v{font-weight:500;color:var(--text-dim)}
+.cb{height:3px;border-radius:2px;background:var(--border-light);margin-top:2px;overflow:hidden}
+.cb .fl{height:100%;transition:width .3s}
+.cb .fl.h{background:var(--green)}
+.cb .fl.m{background:#fbbf24}
+.cb .fl.l{background:var(--red)}
+
+.wc{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:6px}
+.wc .bs{font-size:26px;font-weight:650;color:var(--accent);line-height:1}
+.wc .ms{font-size:13px;color:var(--text-muted)}
+.wc .cm{font-size:13px;color:var(--text-dim);margin-top:6px;line-height:1.5}
+.wc .el{margin-top:6px}
+.wc .ei{padding:4px 7px;background:var(--bg-card2);border-radius:4px;font-size:11px;margin-bottom:2px;display:flex;justify-content:space-between;align-items:flex-start;gap:5px;color:var(--text-dim)}
+.wc .ei .lb{background:none;border:none;color:var(--accent);cursor:pointer;font-size:10px;white-space:nowrap;padding:1px 3px;border-radius:3px;flex-shrink:0}
+.wc .ei .lb:hover{background:var(--accent-dim)}
+.wc .st{display:inline-block;padding:1px 5px;border-radius:6px;font-size:10px;background:var(--accent-dim);color:var(--accent);margin-top:3px}
+
+.wt{border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:6px}
+.wt h4{font-size:12px;margin-bottom:6px;color:var(--text);font-weight:500}
+.wr{display:flex;gap:4px;align-items:center;margin-bottom:4px}
+.wr label{font-size:11px;color:var(--text-muted);min-width:40px}
+.wr input,.wr select{padding:4px 7px;border:1px solid var(--border);border-radius:4px;font-size:12px;outline:none;flex:1;background:var(--bg-card);color:var(--text)}
+.wr input:focus,.wr select:focus{border-color:var(--accent)}
+.sb{display:inline-block;padding:1px 5px;border-radius:6px;font-size:10px;background:var(--accent2-dim);color:var(--accent2);margin-top:3px}
+
+.wh{border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:6px}
+.wh h4{font-size:12px;margin-bottom:4px;color:var(--text);font-weight:500}
+.wh .ht{position:relative;padding-left:16px}
+.wh .ht::before{content:'';position:absolute;left:4px;top:0;bottom:0;width:1px;background:var(--border)}
+.wh .hi{position:relative;padding:3px 0 3px 10px;font-size:12px;color:var(--text-dim)}
+.wh .hi::before{content:'';position:absolute;left:-4px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.wh .hi .ht{font-size:10px;color:var(--text-muted)}
+.wh .hi .ha{display:flex;justify-content:space-between;align-items:center}
+.wh .hi .rb{background:none;border:none;color:var(--red);cursor:pointer;font-size:10px;padding:1px 3px;border-radius:3px}
+.wh .hi .rb:hover{background:rgba(239,68,68,.06)}
+
+/* ═══ Dock ═══ */
+.dock{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:4px;background:rgba(255,255,255,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:10px;border:1px solid var(--border);box-shadow:0 4px 20px rgba(0,0,0,.04);z-index:200}
+.dock-item{padding:6px 16px;border-radius:6px;border:none;background:transparent;color:var(--text-muted);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
+.dock-item:hover{color:var(--text);background:var(--bg-soft)}
+.dock-item.cur{color:var(--accent);background:var(--accent-dim)}
+
+.hide{display:none!important}
+.mt-8{margin-top:8px}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.err{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.1);border-radius:6px;padding:7px 12px;color:var(--red);margin:8px 0;font-size:12px}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes fad{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:640px){.di{flex-direction:column}.di .dn,.di .dw{width:100%}.hero-title{font-size:28px}.bt{width:180px;min-width:180px}}
+</style>
+</head>
+<body>
+
+<div class="dock" id="dock">
+  <button class="dock-item cur" id="d0">首页</button>
+  <button class="dock-item" id="d1">评分</button>
+  <button class="dock-item" id="d2">批阅</button>
+</div>
+
+<div class="app" id="app">
+
+  <!-- ═══ 1: Hero ═══ -->
+  <div class="panel hero" data-i="0">
+    <div class="hero-deco"><div class="c1"></div><div class="c2"></div><div class="c3"></div></div>
+    <div class="hero-shapes">
+      <div class="s s1"></div><div class="s s2"></div><div class="s s3"></div><div class="s s4"></div><div class="s s5"></div>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-badge"><span>小云 · 智能评阅</span></div>
+      <h1 class="hero-title"><em>评阅工作台</em></h1>
+      <p class="hero-sub">上传评分细则与学生报告，系统自动完成多维度评分，支持教师逐块审阅与实时干预</p>
+      <button class="hero-enter" onclick="document.getElementById('d1').click()">开始使用 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></button>
+    </div>
+    <div class="hero-scroll"><span>滚动</span><div class="hero-scroll-line"></div></div>
+  </div>
+
+  <!-- ═══ 2: 评分 ═══ -->
+  <div class="panel" data-i="1">
+    <div class="ph"><span class="ph-num">01</span><h2>评分工作台</h2></div>
+    <div class="pb" id="rb">
+      <div class="sp" id="sp">
+        <div class="sd cur" data-s="1">1</div><div class="sl" data-s="1"></div>
+        <div class="sd" data-s="2">2</div><div class="sl" data-s="2"></div>
+        <div class="sd" data-s="3">3</div><div class="sl" data-s="3"></div>
+        <div class="sd" data-s="4">4</div><div class="sl" data-s="4"></div>
+        <div class="sd" data-s="5">5</div>
+      </div>
+
+      <div id="s1">
+        <div class="sc">
+          <h3>📄 评分细则</h3>
+          <p class="ht">支持 .txt / .docx / .doc / .xlsx / .pdf</p>
+          <div class="fz" id="rz" onclick="$('ri').click()">
+            <input type="file" id="ri" accept=".txt,.docx,.doc,.xlsx,.pdf" style="display:none" onchange="onRubric(event)">
+            <div id="rph"><span class="ic">📄</span><p><strong>选择评分细则</strong></p><p>或拖拽至此</p></div>
+            <div id="rok" class="hide"><span class="ic">✅</span><p id="rn" style="color:var(--green)"></p></div>
+          </div>
+        </div>
+        <div class="sc">
+          <h3>🎯 报告类型</h3>
+          <p class="ht">影响评分维度的提取与标准</p>
+          <div class="tg" id="ts">
+            <label class="to cur" data-t="project_report"><input type="radio" name="rt" value="project_report" checked style="display:none"><span class="ti">📋</span><span>项目报告</span></label>
+            <label class="to" data-t="experiment_report"><input type="radio" name="rt" value="experiment_report" style="display:none"><span class="ti">🔬</span><span>实验报告</span></label>
+            <label class="to" data-t="course_paper"><input type="radio" name="rt" value="course_paper" style="display:none"><span class="ti">📝</span><span>课程论文</span></label>
+            <label class="to" data-t="other"><input type="radio" name="rt" value="other" style="display:none"><span class="ti">📄</span><span>其他</span></label>
+          </div>
+          <button class="btn btn-pri mt-8" id="bp" disabled onclick="parseRubric()">解析细则</button>
+        </div>
+      </div>
+
+      <div id="s2" class="hide">
+        <div class="sc">
+          <h3>📊 确认维度</h3>
+          <p class="ht">已提取以下维度，可修改后确认</p>
+          <div id="de"></div>
+          <div class="flex mt-8"><button class="btn btn-suc" onclick="confirmRubric()">确认并继续</button><button class="btn btn-sec" onclick="backStep1()">重新上传</button></div>
+        </div>
+      </div>
+
+      <div id="s3" class="hide">
+        <div class="sc">
+          <h3>📦 学生报告</h3>
+          <p class="ht">支持 .zip / .7z / .rar 或单个 .docx / .doc / .pdf</p>
+          <div class="fz" id="repz" onclick="$('repi').click()">
+            <input type="file" id="repi" accept=".zip,.7z,.rar,.docx,.doc,.pdf" style="display:none" onchange="onReport(event)">
+            <div id="rpp"><span class="ic">📦</span><p><strong>选择压缩包或报告文件</strong></p></div>
+            <div id="rpo" class="hide"><span class="ic">✅</span><p id="rpn" style="color:var(--green)"></p><p id="rpc" class="ht"></p></div>
+          </div>
+        </div>
+        <div class="sc">
+          <h3>📊 成绩单</h3>
+          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;color:var(--text-dim)"><input type="checkbox" id="hex" onchange="onExcelToggle()" style="accent-color:var(--accent)">已有 Excel，评分后直接填入</label>
+          <div id="exa" class="hide mt-8">
+            <div class="fz" id="exz" onclick="$('exi').click()" style="padding:12px">
+              <input type="file" id="exi" accept=".xlsx,.xls" style="display:none" onchange="onExcelPick(event)">
+              <div id="exp"><p>📊 选择 Excel</p></div>
+              <div id="exo" class="hide"><p style="color:var(--green)">✅ <span id="exn"></span></p></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex mt-8"><button class="btn btn-pri" id="bsc" disabled onclick="startScoring()"><span class="spin hide" id="scsp"></span>开始评分</button><button class="btn btn-sec" onclick="backStep2()">返回修改</button></div>
+      </div>
+
+      <div id="s4" class="hide">
+        <div class="sc"><h3>⏳ 评分中</h3><p style="color:var(--text-muted);font-size:13px" id="pt">正在连接...</p><div class="pg"><div class="fl" id="pf"></div></div></div>
+      </div>
+
+      <div id="s5" class="hide">
+        <div class="sc">
+          <h3>✅ 完成</h3>
+          <div id="lerr" class="hide err"></div>
+          <div id="rs">
+            <h4 style="margin-bottom:6px;font-weight:500;font-size:13px">评分汇总</h4>
+            <div style="overflow-x:auto"><table class="r"><thead><tr id="rh"></tr></thead><tbody id="rb"></tbody></table></div>
+            <div class="flex mt-8">
+              <button class="btn btn-suc" onclick="downloadExcel()">⬇ 下载 Excel</button>
+              <button class="btn btn-sec" onclick="downloadReportTxt()">📄 下载依据</button>
+              <button class="btn btn-sec" onclick="newBatch()">下一批</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="gt" class="hide err" style="position:fixed;bottom:80px;right:16px;max-width:280px;z-index:999;box-shadow:0 4px 16px rgba(0,0,0,.06);font-size:12px"></div>
+    </div>
+  </div>
+
+  <!-- ═══ 3: 批阅 ═══ -->
+  <div class="panel" data-i="2">
+    <div class="ph"><span class="ph-num">02</span><h2>批阅工作台</h2></div>
+    <div class="pb" style="padding:0;display:flex;flex-direction:column">
+      <div class="rv">
+        <div class="bt">
+          <div class="bt-h"><span>📋 块导航</span><span class="bp" id="bprog">0/0</span></div>
+          <div class="bt-s"><input type="text" id="bs" placeholder="搜索文档名..." oninput="filterBlocks(this.value)"></div>
+          <div class="bt-l" id="btl"></div>
+        </div>
+        <div class="pv">
+          <div class="pv-h"><button class="rb" onclick="loadBatch($('bi').value)">⟲</button><span id="pbi">选择块查看原文</span></div>
+          <div class="pv-b" id="ppb"><div class="we"><div class="wi">📄</div>选择左侧块查看原文</div></div>
+        </div>
+        <div class="wp">
+          <div class="wb" id="wb"><div class="we"><div class="wi">🔍</div>选择块后显示评分详情</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const $=x=>document.getElementById(x),S={taskId:null,rubricFile:null,reportFile:null,excelFile:null,excelPath:null}
+
+// ═══ Dock sync ═══
+const APP=$('app'),DI=document.querySelectorAll('.dock-item');
+APP.addEventListener('scroll',()=>{
+  const i=Math.round(APP.scrollLeft/window.innerWidth);
+  DI.forEach((d,j)=>d.classList.toggle('cur',j===i))
+},{passive:true})
+DI.forEach((d,i)=>{d.addEventListener('click',()=>{APP.scrollTo({left:i*window.innerWidth,behavior:'smooth'})})})
+
+// ═══ Wheel ═══
+APP.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();APP.scrollBy({left:e.deltaY,behavior:'smooth'})}},{passive:false})
+
+// keyboard
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    const i=Math.round(APP.scrollLeft/window.innerWidth),ni=i+(e.key==='ArrowRight'?1:-1);
+    if(ni>=0&&ni<=2){APP.scrollTo({left:ni*window.innerWidth,behavior:'smooth'});DI.forEach((d,j)=>d.classList.toggle('cur',j===ni))}
+  }
+})
+
+// ═══ Step ═══
+const _SD=document.querySelectorAll('.sd'),_SL=document.querySelectorAll('.sl');
+function st(n){_SD.forEach(e=>{const i=parseInt(e.dataset.s);e.classList.toggle('cur',i===n);e.classList.toggle('fin',i<n)});_SL.forEach(e=>{e.classList.toggle('fin',parseInt(e.dataset.s)<n)})}
+function sc(id){['s1','s2','s3','s4','s5'].forEach(k=>{const e=$(k);if(e)e.classList.toggle('hide',k!==id)});const e=$(id);if(e){e.classList.remove('hide');e.style.animation='fad .25s ease-out both'}}
+
+// ═══ Review ═══
+const st0={batchId:'',blocksMap:{},blocks:[],currentBlockId:null,batchProgress:{total:0,completed:0},patches:[],ws:null,structMode:false,filterText:''}
+function initReview(){renderBatchInput()}
+initReview()
+function renderBatchInput(){const l=$('btl');if(!l)return;l.innerHTML='<div style="padding:10px 14px"><p style="font-size:12px;color:var(--text-muted);margin-bottom:6px">批次 ID</p><div style="display:flex;gap:5px"><input type="text" id="bi" placeholder="batch_id" style="flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:4px;font-size:12px;outline:none;background:var(--bg-card);color:var(--text)"><button class="btn btn-pri btn-sm" onclick="loadBatch($(\'bi\').value)">加载</button></div></div>'}
+async function loadBatch(b){if(!b){toast('请输入批次 ID');return}st0.batchId=b;try{const r=await fetch('/api/batches/'+b+'/blocks');if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json(),bl=d.blocks||[],m={},o=[];for(const x of bl){m[x.id]=x;o.push(x.id)}st0.blocksMap=m;st0.blocks=o;st0.currentBlockId=null;st0.batchProgress={total:o.length,completed:0};updP();renderBT();renderWB(null);connWS(b)}catch(e){toast('加载失败: '+e.message)}}
+let wsr=0;
+function connWS(b){if(st0.ws){st0.ws.close();st0.ws=null}const ws=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws/batch/'+b);st0.ws=ws;ws.onopen=()=>{wsr=0};ws.onmessage=ev=>{try{const m=JSON.parse(ev.data);hWS(m)}catch(e){}};ws.onclose=()=>{st0.ws=null;const d=Math.min(1e3*Math.pow(2,wsr),3e4);wsr++;setTimeout(()=>connWS(b),d)};setInterval(()=>{if(st0.ws&&st0.ws.readyState===WebSocket.OPEN)st0.ws.send(JSON.stringify({type:'pong'}))},25e3)}
+function hWS(m){const t=m.type,p=m.payload||{};switch(t){case'block_new':st0.blocks.push(p.block_id);st0.blocksMap[p.block_id]=p;st0.batchProgress.total=(st0.batchProgress.total||0)+1;updP();renderBT();break;case'block_scored':if(st0.blocksMap[p.block_id]){Object.assign(st0.blocksMap[p.block_id],p);st0.batchProgress.completed=(st0.batchProgress.completed||0)+1;updP();renderBT();if(st0.currentBlockId===p.block_id)renderWB(p.block_id)}break;case'block_status_update':if(st0.blocksMap[p.block_id]){Object.assign(st0.blocksMap[p.block_id],{status:p.status,score:p.score});renderBT();if(st0.currentBlockId===p.block_id)renderWB(p.block_id)}break;case'batch_progress':st0.batchProgress={total:p.total_blocks,completed:p.completed_blocks};updP();break;case'lock_acquired':if(st0.blocksMap[p.block_id]){st0.blocksMap[p.block_id].lock_owner=p.teacher_id;st0.blocksMap[p.block_id].status='reviewing';renderBT()}if(p.teacher_id!=='teacher')toast('块已被 '+p.teacher_id+' 锁定');break;case'lock_released':if(st0.blocksMap[p.block_id]){st0.blocksMap[p.block_id].lock_owner=null;st0.blocksMap[p.block_id].status='done';renderBT()}break}}
+function renderBT(){const l=$('btl');if(!l)return;const f=st0.filterText.toLowerCase();let h='';for(const id of st0.blocks){const b=st0.blocksMap[id];if(!b)continue;if(f&&!(b.document_name||'').toLowerCase().includes(f))continue;const a=id===st0.currentBlockId?'cur':'',sd=sdDot(b.status,b.confidence,b.is_complex),sc=b.ai_score!=null?b.ai_score:'',ni=b.block_index!=null?'#'+b.block_index:'',nm=(b.document_name||'').split(/[/\\]/).pop()||'块 '+ni;h+='<div class="bn '+a+'" data-id="'+id+'" onclick="selBlock(\''+id+'\')"><span class="d '+sd+'"></span><span class="ni">'+ni+'</span><span class="nn" title="'+esc(nm)+'">'+esc(nm)+'</span><span class="ns">'+sc+'</span></div>'}l.innerHTML=h||'<div style="padding:16px;text-align:center;color:var(--text-muted);font-size:12px">暂无数据</div>';updP()}
+function sdDot(s,c,cp){if(cp)return'cx';switch(s){case'done':return c!=null&&c>.85?'dh':'dl';case'locked':case'reviewing':return'lk';case'pending':case'parsing':return'pd';case'scoring':return'sc';case'timeout':case'error':return'to';default:return'pd'}}
+function updP(){const p=st0.batchProgress,e=$('bprog');if(e)e.textContent=(p?.completed||0)+'/'+(p?.total||0)}
+function filterBlocks(v){st0.filterText=v;renderBT()}
+function selBlock(id){st0.currentBlockId=id;renderBT();renderPrev(id);renderWB(id)}
+function renderPrev(id){const b=st0.blocksMap[id];if(!b)return;const bd=$('ppb');if(!bd)return;const inf=$('pbi');if(inf)inf.textContent='块 #'+b.block_index+' · '+((b.document_name||'').split(/[/\\]/).pop()||'');let h='';if(b.prev_50_chars)h+='<div class="ct">↑ '+esc(b.prev_50_chars)+'</div>';h+='<div class="bt">'+esc(b.raw_text||'')+'</div>';if(b.next_50_chars)h+='<div class="ct">↓ '+esc(b.next_50_chars)+'</div>';if(b.is_complex)h+='<div style="margin-top:4px"><span style="background:rgba(139,92,246,.08);padding:1px 5px;border-radius:3px;font-size:10px;color:#8b5cf6">🟣 复杂元素</span></div>';bd.innerHTML=h}
+function renderWB(id){const w=$('wb');if(!w)return;if(!id||!st0.blocksMap[id]){w.innerHTML='<div class="we"><div class="wi">🔍</div>选择块后显示评分详情</div>';return}const b=st0.blocksMap[id];fetch('/api/blocks/'+id+'/patches').then(r=>r.json()).then(d=>{const p=d.patches||[];w.innerHTML=bldWB(b,p)}).catch(()=>{w.innerHTML=bldWB(b,[])})}
+function bldWB(b,p){const c=b.confidence||0,cc=c>.85?'h':c>.5?'m':'l',cp=Math.round(c*100),sc=b.ai_score,co=b.ai_comment||'',ev=(b.ai_evidence||[]),el=typeof ev==='string'?JSON.parse(ev):ev,so=b.scoring_source||'',lk=b.lock_owner||'',st=b.status||'';return'<div class="wm"><div class="wm-r"><span class="l">维度</span><span class="v">'+esc(b.dimension_id||'未匹配')+'</span></div><div class="wm-r"><span class="l">置信度</span><span class="v">'+cp+'%</span></div><div class="cb"><div class="fl '+cc+'" style="width:'+cp+'%"></div></div><div class="wm-r"><span class="l">来源</span><span class="v">'+esc(SL[so]||so||'—')+'</span></div><div class="wm-r"><span class="l">状态</span><span class="v">'+(STL[st]||st)+'</span></div>'+(lk?'<div class="wm-r"><span class="l">锁定者</span><span class="v">· '+esc(lk)+'</span></div>':'')+'</div><div class="wc"><div style="display:flex;align-items:baseline;gap:4px"><span class="bs">'+(sc!=null?sc:'—')+'</span><span class="ms">/ '+(b.ai_max_score||100)+'</span><span style="margin-left:auto;font-size:11px;color:var(--text-muted)">评分</span></div>'+(co?'<div class="cm">'+esc(co)+'</div>':'')+(so?'<span class="st">'+esc(SL[so]||so)+'</span>':'')+(el.length?'<div class="el">'+el.map((e,i)=>'<div class="ei"><span>'+esc(typeof e==='string'?e:(e.text||''))+'</span><button class="lb" onclick="toast(\'定位功能待后端支持\')">📍</button></div>').join('')+'</div>':'')+'</div><div class="wt"><h4>✏️ 教师干预</h4><div class="wr"><label>分数</label><input type="number" id="ps" value="'+(sc!=null?sc:'')+'" step="0.5" min="0" max="100"></div><div class="wr"><label>维度</label><input type="text" id="pd" value="'+esc(b.dimension_id||'')+'" placeholder="D001"></div><div class="flex" style="gap:4px;flex-wrap:wrap"><button class="btn btn-pri btn-sm" onclick="submitPatch()">💾 提交</button><button class="btn btn-sm '+(st0.structMode?'btn-suc':'btn-sec')+'" onclick="toggleSM()">🔧 结构</button>'+(st0.patches.length?'<button class="btn btn-sec btn-sm" onclick="undoPatch()">↩ ('+st0.patches.length+')</button>':'')+'</div>'+(st0.structMode?'<div class="sb">结构调整</div><div class="flex" style="margin-top:4px;gap:4px"><button class="btn btn-sm btn-sec" onclick="toast(\'合并至上一块\')">⬆ 合并</button><button class="btn btn-sm btn-sec" onclick="toast(\'合并至下一块\')">⬇ 合并</button><button class="btn btn-sm btn-sec" onclick="toast(\'在此处分拆\')">✂ 拆分</button></div>':'')+'</div><div class="wh"><h4>📜 操作历史</h4>'+(p.length?'<div class="ht">'+p.map((x,i)=>'<div class="hi"><div class="ha"><span>'+esc(PL[x.patch_type]||x.patch_type)+'</span><button class="rb" onclick="rollbackPatch(\''+x.id+'\')">回滚</button></div><div class="ht">'+(x.created_at||'')+'</div></div>').join('')+'</div>':'<p style="font-size:12px;color:var(--text-muted)">暂无记录</p>')+'</div>'}
+const SL={'local_qwen':'本地 Qwen','deepseek_avg':'DeepSeek 平均','arbitrated':'DeepSeek 仲裁','arbitrated_fallback':'仲裁降级','vision_fallback':'视觉降级','error':'错误'},STL={'pending':'⏳ 待处理','scoring':'🔄 评分中','done':'✅ 完成','error':'❌ 错误','reviewing':'🔵 审阅中','locked':'🔒 已锁定','timeout':'⏰ 超时'},PL={'SCORE_MODIFY':'修改分数','DIMENSION_MOVE':'移动维度','MERGE':'合并','SPLIT':'拆分'}
+
+async function submitPatch(){const id=st0.currentBlockId;if(!id){toast('请先选择块');return}const b=st0.blocksMap[id],ns=parseFloat($('ps')?.value),nd=$('pd')?.value||'',p={patch_type:'SCORE_MODIFY',after_value:{}};if(ns!=null&&!isNaN(ns)&&ns!==b.ai_score){p.after_value.score=ns;p.after_value.comment=b.ai_comment;p.before_value={score:b.ai_score,comment:b.ai_comment}}if(nd&&nd!==b.dimension_id){p.patch_type='DIMENSION_MOVE';p.after_value.dimension_id=nd;p.before_value={dimension_id:b.dimension_id}}if(!p.after_value.score&&!p.after_value.dimension_id){toast('没有要提交的修改');return}try{const r=await fetch('/api/blocks/'+id+'/patches',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});if(!r.ok)throw Error(await r.text());const d=await r.json();st0.patches.push(d.patch_id);toast('✅ 已提交');renderWB(id)}catch(e){toast('提交失败: '+e.message)}}
+async function rollbackPatch(id){if(!confirm('确认回滚？'))return;try{const r=await fetch('/api/patches/'+id,{method:'DELETE'});if(!r.ok)throw Error(await r.text());toast('✅ 已回滚');if(st0.currentBlockId)renderWB(st0.currentBlockId)}catch(e){toast('回滚失败: '+e.message)}}
+function undoPatch(){const id=st0.patches.pop();if(id)rollbackPatch(id)}
+function toggleSM(){st0.structMode=!st0.structMode;if(st0.currentBlockId)renderWB(st0.currentBlockId)}
+
+document.addEventListener('keydown',e=>{const pi=Math.round(APP.scrollLeft/window.innerWidth);if(pi!==2)return;const b=st0.blocks,idx=st0.currentBlockId?b.indexOf(st0.currentBlockId):-1;switch(e.key){case'ArrowUp':e.preventDefault();if(idx>0)selBlock(b[idx-1]);break;case'ArrowDown':e.preventDefault();if(idx<b.length-1)selBlock(b[idx+1]);break;case'Enter':e.preventDefault();if(st0.currentBlockId){(async()=>{try{const x=st0.blocksMap[st0.currentBlockId];if(x.lock_owner){await fetch('/api/blocks/'+st0.currentBlockId+'/unlock',{method:'POST'});toast('🔓 已解锁')}else{await fetch('/api/blocks/'+st0.currentBlockId+'/lock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({teacher_id:'teacher'})});toast('🔒 已锁定')}if(st0.currentBlockId)renderWB(st0.currentBlockId)}catch(e){toast('锁操作失败')}})()}break;case'z':if(e.ctrlKey){e.preventDefault();undoPatch()}break;case's':if(e.ctrlKey){e.preventDefault();submitPatch()}break}})
+
+// ═══ Scoring ═══
+const API='/api';
+function sp(p,t){const f=$('pf'),tx=$('pt');if(f)f.style.width=p+'%';if(tx&&t)tx.textContent=t}
+if(sessionStorage.getItem("goRating")){sessionStorage.removeItem("goRating");APP.scrollTo({left:window.innerWidth,behavior:'smooth'});DI.forEach((d,i)=>d.classList.toggle('cur',i===1))}
+function onRubric(e){const f=e.target.files[0];if(!f)return;S.rubricFile=f;$('rph').classList.add('hide');$('rok').classList.remove('hide');$('rn').textContent=f.name;$('rz').classList.add('ok');$('bp').disabled=false}
+function gt(){const e=document.querySelector('.to.cur');return e?e.dataset.t:'other'}
+function selType(el){document.querySelectorAll('.to').forEach(l=>l.classList.remove('cur'));el.classList.add('cur')}
+async function parseRubric(){if(!S.rubricFile){toast('请先选择评分细则');return}const btn=$('bp');btn.disabled=true;btn.innerHTML='<span class="spin"></span>解析中...';const fd=new FormData();fd.append('file',S.rubricFile);fd.append('report_type',gt());try{const r=await fetch(API+'/upload-rubric',{method:'POST',body:fd});if(!r.ok)throw Error((await r.text()).slice(0,200));const d=await r.json();S.taskId=d.task_id;S.rubricParsed=d.rubric;renderDims(d.rubric);st(2);sc('s2')}catch(e){toast('解析失败: '+e.message)}finally{btn.disabled=false;btn.innerHTML='解析细则'}}
+function renderDims(r){const c=$('de');c.innerHTML='';if(r&&r.dimensions){r.dimensions.forEach((d,i)=>{const dv=document.createElement('div');dv.className='di';dv.innerHTML='<input class="dn" value="'+esc(d.name)+'"><input class="dw" value="'+(d.weight||0)+'"><textarea class="dc" rows="2">'+esc(d.criteria)+'</textarea>';c.appendChild(dv);dv.style.animation='fad .2s ease-out both';dv.style.animationDelay=(i*0.04)+'s'})}else{c.innerHTML='<p style="color:var(--text-muted);font-size:12px">未能提取到维度，请重试</p>'}}
+function collectDims(){return Array.from(document.querySelectorAll('.di')).map(el=>({name:el.querySelector('.dn').value,weight:parseInt(el.querySelector('.dw').value)||0,criteria:el.querySelector('.dc').value}))}
+async function confirmRubric(){const d=collectDims(),tw=d.reduce((s,x)=>s+x.weight,0);if(tw!==100&&!confirm('权重和为 '+tw+'%，推荐调整为 100%。继续？'))return;try{const r=await fetch(API+'/confirm-rubric/'+S.taskId,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dimensions:d,total_score:100})});if(!r.ok)throw Error(await r.text());st(3);sc('s3')}catch(e){toast('确认失败: '+e.message)}}
+function onReport(e){const f=e.target.files[0];if(!f)return;S.reportFile=f;$('rpp').classList.add('hide');$('rpo').classList.remove('hide');$('rpn').textContent=f.name;$('repz').classList.add('ok');$('bsc').disabled=false}
+function onExcelToggle(){if($('hex').checked){$('exa').classList.remove('hide')}else{$('exa').classList.add('hide');S.excelFile=null}}
+function onExcelPick(e){const f=e.target.files[0];if(!f)return;S.excelFile=f;$('exp').classList.add('hide');$('exo').classList.remove('hide');$('exn').textContent=f.name;$('exz').classList.add('ok')}
+async function startScoring(){if(!S.reportFile){toast('请先上传报告');return}const btn=$('bsc');btn.disabled=true;btn.innerHTML='<span class="spin"></span>处理中...';const fd=new FormData();fd.append('file',S.reportFile);try{let r=await fetch(API+'/upload-reports/'+S.taskId,{method:'POST',body:fd});if(!r.ok)throw Error(await r.text());const d=await r.json();$('rpc').textContent='共 '+d.total+' 份';if(S.excelFile){const xf=new FormData();xf.append('file',S.excelFile);r=await fetch(API+'/upload-excel-score/'+S.taskId,{method:'POST',body:xf});if(!r.ok)throw Error('Excel 上传失败')}st(4);sc('s4');sp(15,d.total+' 份报告评分中...（每份约 6 秒）');const tm=setTimeout(()=>sp(50,'评分进行中，请稍候'),15e3);r=await fetch(API+'/start-scoring/'+S.taskId,{method:'POST'});clearTimeout(tm);if(!r.ok){let t='';try{t=await r.text()}catch(e){}throw Error('HTTP '+r.status+': '+t.slice(0,300))}const res=await r.json();sp(100,'评分完成');setTimeout(()=>showResults(res),400)}catch(e){toast('评分失败: '+e.message);sp(0,'连接异常');btn.disabled=false;btn.innerHTML='开始评分'}}
+function showResults(d){st(5);sc('s5');const s=d.scores||[];S.excelPath=d.excel_path;if(d.has_excel){$('rs').innerHTML='<p style="color:var(--green);font-size:13px;margin-bottom:8px">✅ 评分完成，成绩已填入 Excel</p><div class="flex"><button class="btn btn-suc" onclick="downloadExcel()">⬇ 下载 Excel</button><button class="btn btn-sec" onclick="downloadReportTxt()">📄 下载评分依据</button><button class="btn btn-sec" onclick="newBatch()">下一批</button></div>';return}if(!s.length){$('rs').innerHTML='<p style="color:var(--red)">未能生成评分结果</p>';return}const dm=s[0].dimension_scores.map(x=>x.dimension);$('rh').innerHTML='<th>学生</th><th>总分</th>'+dm.map(d=>'<th>'+esc(d)+'</th>').join('');$('rb').innerHTML=s.map(x=>'<tr><td><strong>'+esc(x.student_id)+'</strong></td><td><strong>'+x.total_score+'</strong></td>'+(x.dimension_scores||[]).map(d=>'<td>'+d.score+'/'+d.max_score+'</td>').join('')+'</tr>').join('')}
+async function downloadExcel(){const a=document.createElement('a');a.href=API+'/download/'+S.taskId;a.download='评分结果.xlsx';a.click()}
+async function downloadReportTxt(){const a=document.createElement('a');a.href=API+'/download-report/'+S.taskId;a.download='评分依据_'+S.taskId+'.docx';a.click()}
+function newBatch(){sessionStorage.setItem('goRating','1');location.reload()}
+function backStep1(){clearTask().then(()=>location.reload())}
+function backStep2(){clearTask().then(()=>{S.taskId=null;location.reload()})}
+async function clearTask(){if(S.taskId)await fetch(API+'/clear-task/'+S.taskId,{method:'POST'}).catch(()=>{})}
+function toast(msg){const e=$('gt');if(!e)return;e.textContent=msg;e.classList.remove('hide');e.style.animation='fad .2s ease-out both';setTimeout(()=>{e.style.opacity='0';setTimeout(function(){e.classList.add('hide');e.style.opacity='1'},200)},3500)}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+</script>
+</body>
+</html>

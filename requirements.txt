@@ -1,0 +1,13 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+python-docx>=1.1.2
+openpyxl>=3.1.5
+python-multipart>=0.0.20
+pydantic>=2.10.0
+python-dotenv>=1.0.1
+PyMySQL>=1.0.0
+py7zr>=1.0.0
+rarfile>=4.0
+olefile>=0.47
+pypdf>=5.0.0
+requests>=2.30.0

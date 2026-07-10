@@ -1,0 +1,16 @@
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+*.egg-info/
+dist/
+*.db
+.venv/
+*.log
+.env
+.idea/
+data/uploads/
+data/reports/
+data/outputs/
+data/rubrics/
+data/results/
