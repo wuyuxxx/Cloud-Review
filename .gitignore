@@ -1,3 +1,13 @@
+# Debug & temp scripts
+check_script.py
+debug_*.py
+fix_*.py
+find_show.py
+test_integration.py
+test_parse_json.py
+verify_html.py
+*.txt
+
 node_modules/
 __pycache__/
 *.pyc

@@ -1,7 +1,0 @@
-Line 121:     <button class="nav-link active" onclick="showHome()">首页</button>
-Line 122:     <button class="nav-link" onclick="showRating()">报告评分</button>
-Line 135:     <div class="mod-card" onclick="showRating()"><span class="icon">📝</span><h3>报告评分</h3><p>上传项目报告，A
-Line 145:     <button class="back-btn" onclick="showHome()">← 返回首页</button>
-Line 231: if(sessionStorage.getItem("goRating")){sessionStorage.removeItem("goRating");showRating()}
-Line 237: function showHome(){
-Line 249: function showRating(){
